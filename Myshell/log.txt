@@ -1,0 +1,16 @@
+total 60
+drwxrwxr-x  2 tr tr  4096 May 11 14:01 .
+drwxrwxr-x 10 tr tr  4096 May 10 16:42 ..
+-rw-rw-r--  1 tr tr     0 May 11 14:01 log.txt
+-rw-rw-r--  1 tr tr    69 May  8 15:03 makefile
+-rwxrwxr-x  1 tr tr 30304 May 11 13:56 myshell
+-rw-rw-r--  1 tr tr  8621 May 11 13:56 myshell.cpp
+-rw-rw-r--  1 tr tr    25 May 11 14:01 test.txt
+total 64
+drwxrwxr-x  2 tr tr  4096 May 11 14:01 .
+drwxrwxr-x 10 tr tr  4096 May 10 16:42 ..
+-rw-rw-r--  1 tr tr   333 May 11 14:01 log.txt
+-rw-rw-r--  1 tr tr    69 May  8 15:03 makefile
+-rwxrwxr-x  1 tr tr 30304 May 11 13:56 myshell
+-rw-rw-r--  1 tr tr  8621 May 11 13:56 myshell.cpp
+-rw-rw-r--  1 tr tr    25 May 11 14:01 test.txt

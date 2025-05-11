@@ -1,3 +1,6 @@
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 #include<sys/wait.h>
 #include<iostream>
 #include<unistd.h>
@@ -28,6 +31,15 @@ char CWD[MAX_P];
 // 及时更新环境变量PWD
 char PWD[MAX_P];
 char OLDPWD[MAX_P];
+
+// 全局变量与重定向有关
+#define NoneRedir 0
+#define InputRedir 1
+#define OutputRedir 2
+#define AppRedir 3
+int redir = NoneRedir;
+char *filename = nullptr;
+
 const char* GetName()
 {
     char* user = getenv("USER");
@@ -91,24 +103,6 @@ void printargv()
     }
 }
 
-int Execute()
-{
-    pid_t ret = fork();
-    if(ret == 0)
-    {
-        execvp(argv[0], argv);
-        exit(1); // 如果没调成功，返回码为 1 代表返回结果不正确
-    }
-    // father
-    // 这里实现 echo $? 功能
-    int status = 0;  
-    pid_t id = waitpid(ret, &status, 0);
-    if(id > 0)
-    {
-        lastcode = WEXITSTATUS(status);
-    }
-    return 0;
-}
 
 void InitEnv()
 {
@@ -232,6 +226,105 @@ bool CheckAndExecBuiltin()
     return true;
 }
 
+char* TrimSpace(char* pos)
+{
+    while(isspace(*pos))
+        pos++;
+    return pos;
+}
+
+void ParseRedir(char command_buffer[], int len)
+{
+    int end = len - 1;
+    while(end >= 0)
+    {
+        if(command_buffer[end] == '<')
+        {
+            redir = InputRedir;
+            command_buffer[end] = 0;
+            filename = TrimSpace(&command_buffer[end] + 1);
+            break;
+        }
+        else if(command_buffer[end] == '>')
+        {
+            if(command_buffer[end-1] == '>')
+            {
+                redir = AppRedir;
+                command_buffer[end] = 0;
+                command_buffer[end-1] = 0;
+                filename = TrimSpace(&command_buffer[end] + 1);
+                break;
+            }
+            else
+            {
+                redir = OutputRedir;
+                command_buffer[end] = 0;
+                filename = TrimSpace(&command_buffer[end] + 1);
+                break;
+            }
+        }
+        else
+        {
+            end--;
+        }
+    }
+}
+
+void DoRedir()
+{
+    if(redir == InputRedir)
+    {
+        if(filename)
+        {
+            int fd = open(filename, O_RDONLY);
+            if(fd < 0) exit(2);
+            dup2(fd, 0);
+        }
+        else exit(1);
+    }
+    else if(redir == OutputRedir)
+    {
+        if(filename)
+        {
+            int fd = open(filename, O_CREAT | O_WRONLY | O_TRUNC, 0666);
+            if(fd < 0) exit(4);
+            dup2(fd, 1);
+        }
+        else exit(3);
+    }
+    else if(redir == AppRedir)
+    {
+        if(filename)
+        {
+            int fd = open(filename, O_CREAT | O_WRONLY | O_APPEND, 0666);
+            if(fd < 0) exit(6);
+            dup2(fd, 1);  
+        }
+        else exit(5);
+    }
+    else
+    {}
+}
+
+int Execute()
+{
+    pid_t ret = fork();
+    if(ret == 0)
+    {
+        DoRedir();
+        execvp(argv[0], argv);
+        exit(1); // 如果没调成功，返回码为 1 代表返回结果不正确
+    }
+    // father
+    // 这里实现 echo $? 功能
+    int status = 0;  
+    pid_t id = waitpid(ret, &status, 0);
+    if(id > 0)
+    {
+        lastcode = WEXITSTATUS(status);
+    }
+    return 0;
+}
 
 int main()
 {
@@ -248,6 +341,9 @@ int main()
             continue;
         // printf("%s\n",command);
 
+        // 查看是否是重定向命令
+        ParseRedir(command, strlen(command)); // 如果是，则此时filename 和 redir 被改，后续执行命令的时候就会改变IO的文件
+
         // 3. 分析指令，即：得到命令行参数表
         if(!CommandParse(command))
             continue;
@@ -255,7 +351,7 @@ int main()
         // 4. 处理内建命令
         if(CheckAndExecBuiltin())
             continue; // 如果是内建，判断的时候就执行完了，然后返回
-
+        
         // 5. 执行指令
         Execute();
     }
