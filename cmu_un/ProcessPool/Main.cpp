@@ -6,7 +6,7 @@ int main()
     // 1. 初始化进程池
     pp->StartPool();
     // 2. 派发任务
-    pp->AllocTask(20);
+    pp->AllocTask(10);
     // 3. 退出进程池
     pp->CleanPool();
     delete pp;

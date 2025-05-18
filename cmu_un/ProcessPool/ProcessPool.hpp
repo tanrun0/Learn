@@ -34,7 +34,19 @@ public:
             if (subid == 0)
             {
                 // 子进程
-                close(pipefd[1]); // 关闭写端
+
+                // close(pipefd[1]); // 有问题的：关闭写端：
+                // 如果父进程已经有了其他信道的写端，则新建的子进程会把父进程已开的写端也拷贝下来
+                // 这会导致后续 Close 的时候，虽然关闭了父进程指向对应的管道的写端
+                // 但是，依然有子进程指向那个管道文件，导致 fd没有变 0 ，写端没有完全关闭。
+                // 导致：子进程读不到 0 ， 就会一直阻塞住，就不会退出进程。
+                // 解决方法：我们在关闭子进程写端时，要确保把进程下来的兄弟进程的写端给关闭了
+
+                // 正确写法：
+                for (auto &c : Channels) // 关闭历史所有写端
+                    c.Close();
+                
+                close(pipefd[1]); // 关闭本次管道文件的写端
                 // 子进程工作
                 work(pipefd[0]); // 传入管道的读端
                 exit(0);
@@ -42,7 +54,7 @@ public:
 
             // 父进程
             close(pipefd[0]);                           // 关闭读端
-            Channels.emplace_back(pipefd[1], getpid()); // 添加一个信道
+            Channels.emplace_back(pipefd[1], subid); // 添加一个信道
         }
         return true;
     }
@@ -68,9 +80,11 @@ public:
         {
             // 关闭管道对应的文件描述符
             c.Close();
+            cout << "关闭: " << c.Name() << endl;
 
             // 等待管道对应的进程退出
-            waitpid(c.SubId(), nullptr, 0);
+            pid_t rid = waitpid(c.SubId(), nullptr, 0);
+            cout << "子进程: " << rid << " 等待成功" << endl;
         }
     }
 
