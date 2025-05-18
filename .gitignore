@@ -27,29 +27,11 @@
 *.mod
 *.smod
 
-# ==============================
-# 构建系统与工具
-# ==============================
-# CMake
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-Testing/
-*.cmake
-
 # Autotools
 autom4te.cache/
 config.log
 config.status
 libtool
-
-# 其他构建工具
-build/           # 构建目录
-dist/            # 分发目录
-target/          # Rust/Cargo目标目录
-*.ninja          # Ninja构建文件
 
 # ==============================
 # 编辑器/IDE配置
@@ -101,10 +83,3 @@ Desktop.ini      # Windows文件夹配置
 *.pfx
 *.p12
 config.local.*   # 本地配置文件
-
-# ==============================
-# 特定项目文件（根据需求修改）
-# ==============================
-reader           # 你的可执行文件
-writer
-output.txt       # 输出文件
