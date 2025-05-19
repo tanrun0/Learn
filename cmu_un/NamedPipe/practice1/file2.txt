@@ -1,0 +1,4 @@
+我是 file1.txt
+我将被 WriteN 程序写入命名管道
+然后被 ReadN 程序从命名管道中读出
+写到 file2.txt
