@@ -83,3 +83,6 @@ Desktop.ini      # Windows文件夹配置
 *.pfx
 *.p12
 config.local.*   # 本地配置文件
+
+.vscode/settings.json
+
