@@ -1,8 +1,8 @@
-libmyc.so: mystdio.o mystring.o
-	gcc -o $@ $^ -shared
+libmyc.a: mystdio.o mystring.o
+	ar -rc -o $@ $^
 %.o:%.c
-	gcc -fPIC -c $<
+	gcc -c $<
 .PHONY:clean
 clean:
-	rm -rf *.so *.o
+	rm -rf *.a *.o
 

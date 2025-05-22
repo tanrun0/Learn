@@ -1,5 +1,4 @@
 #include "mystring.h"
-#include "mystdio.h"
 
 int main()
 {
