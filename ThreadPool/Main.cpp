@@ -1,6 +1,5 @@
 #include "Mylog.hpp"
 
-
 using namespace tr;
 int main()
 {
