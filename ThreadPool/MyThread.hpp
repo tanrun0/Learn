@@ -23,7 +23,7 @@ namespace tr
     public:
         using func_t = std::function<void()>; // 接受一个无参无返回值的函数的回调
 
-        Mythread(bool enablejoin = true, func_t func) // 构造函数是在主线程执行的
+        Mythread(func_t func, bool enablejoin = true) // 构造函数是在主线程执行的
             : _enablejoin(enablejoin), _running(true), _func(func)
         {
             int ret = pthread_create(&_tid, nullptr, start_routine, this);
@@ -83,6 +83,11 @@ namespace tr
             }
         }
 
+        std::string GetName()
+        {
+            return _name;
+        }
+
         ~Mythread()
         {
         }
@@ -94,4 +99,11 @@ namespace tr
         std::string _name;
         func_t _func; // 该线程要执行的函数
     };
+}
+
+std::string GetThreadName()
+{
+    char name[32];
+    pthread_getname_np(pthread_self(), name, sizeof(name));
+    return name;
 }

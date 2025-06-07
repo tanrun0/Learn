@@ -67,6 +67,7 @@ namespace tr
         }
         ~ScreenLogStrategy()
         {
+            std::lock_guard<std::mutex> lock(_mutex); // RAII 的锁，在这里加锁，出了 {} 会自动解锁
             std::cout << "~ScreenLogStrategy()" << '\n';
         }
 
@@ -104,6 +105,12 @@ namespace tr
             _mutex.unlock();
         }
 
+        ~FileLogStrategy()
+        {
+            std::lock_guard<std::mutex> lock(_mutex);
+            std::cout << "~FileLogStrategy()" << '\n';
+        }
+
     private:
         std::string _logpath;
         std::string _logname;
@@ -124,7 +131,7 @@ namespace tr
 
         void UseScreenLogStrategy()
         {
-            _logstrategy = std::make_unique<ScreenLogStrategy>();
+            _logstrategy = std::make_unique<ScreenLogStrategy>(); // 旧的 _logstrategy对象被销毁，创建新的替换
         }
         void UseFileLogStrategy()
         {
@@ -150,7 +157,7 @@ namespace tr
                     << "[" << Level2String(_level)  << "]"
                     << "[" << _pid  << "]"
                     << "[" << _filename  << "]"
-                    << "[" << _line  << "]";
+                    << "[" << _line  << "] ";
                 _loginfo = ss.str(); // 日志的左半部分
             }
             ~LogMessage() // 生命周期结束，刷新日志
