@@ -59,11 +59,11 @@ public:
             char buffer[1024];
             struct sockaddr_in sender; // 存储发送方(client)的信息
             socklen_t len = sizeof(sender);
-            // 从 _sockfd 接收数据，并把发送人的信息记录到 client 中
+            // 从 _sockfd 接收数据，并把发送人的信息记录到 sender 中
             ssize_t s = recvfrom(_sockfd, buffer, sizeof(buffer) - 1, 0, (struct sockaddr *)&sender, &len);
             if(s > 0)
             {
-                InetAddr client(sender);
+                InetAddr client(sender);  // 字节序转换
                 buffer[s] = 0;
                 // 处理收到的数据（单词），然后返回结果
                 std::string result = _func(buffer, client);
