@@ -35,11 +35,11 @@ public:
         bzero(&local, sizeof(local));
         local.sin_family = AF_INET;
         local.sin_port = htons(_port);
-        local.sin_addr.s_addr = INADDR_ANY; // 让后续套接字能监听本机所有IP
+        local.sin_addr.s_addr = INADDR_ANY; // 让后续套接字能监听本机所有IP, 一个计算机有多个IP, IP 是网络接口
         // 但是好像没办法监听公网 IP （是因为云服务器的原因吗???）
         // 可以监听本地回环 IP 地址
 
-        // 2.2 绑定，后续套接字会接收往这个 IP 和 端口发送的信息
+        // 2.2 绑定，后续套接字会接收往这个 IP(在这里是本机的所有IP) 和 端口发送的信息
         // 这里还不能用 C++ 的stacitc_cast 强转，因为 C语言里这玩意不是继承下来的，无关系
         int n = bind(_sockfd, (struct sockaddr*)(&local), sizeof(local)); 
         if(n < 0)
