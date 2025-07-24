@@ -86,3 +86,4 @@ config.local.*   # 本地配置文件
 
 .vscode/settings.json
 
+.vscode/
