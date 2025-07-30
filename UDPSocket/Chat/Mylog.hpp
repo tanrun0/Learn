@@ -185,9 +185,10 @@ namespace tr
             template <typename T>
             LogMessage &operator<<(const T &info)
             {
-                std::string ss = info;
-                _loginfo += ss; //
-                return *this; // 返回自己，实现多次 << 
+                std::stringstream ss;
+                ss << info; // 支持任何类型直接转换成 string
+                _loginfo += ss.str();
+                return *this;
             }
 
         private:

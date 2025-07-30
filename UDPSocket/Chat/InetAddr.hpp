@@ -19,9 +19,20 @@ public:
     }
     uint16_t Port() { return _port; }
     std::string Ip() { return _ip; }
-    ~InetAddr()
+    const struct sockaddr_in& NetAddr(){return _addr; }
+
+    bool operator==(const InetAddr& a2) const
     {
+        return a2._ip == _ip && a2._port == _port;
     }
+
+    std::string StringAddr()
+    {
+        return _ip + ": " + std::to_string(_port);
+    }
+
+    ~InetAddr()
+    {}
 
 private:
     struct sockaddr_in _addr;

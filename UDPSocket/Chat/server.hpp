@@ -58,9 +58,8 @@ public:
             {
                 InetAddr client(sender);  // 字节序转换
                 buffer[s] = 0;
-                // TODO 这个函数是怎么调用的，函数原型是什么？
+                // 收到消息，回调 路由模块
                 _func(_sockfd, buffer, client);
-
             }
         }
     }
