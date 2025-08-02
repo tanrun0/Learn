@@ -27,7 +27,7 @@ void Recv()
         if (m > 0)
         {
             buffer[m] = 0;
-            std::cerr << buffer;
+            std::cerr << buffer << std::endl;
             // 2> /dev/pts/2 
             // 假设在第一个终端执行的客户端，我们把该终端的标准错误重定向到第二个终端上(即这个终端是所有人的 "信息显示室")
             // 原来的终端就只负责发送信息的输入

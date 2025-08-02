@@ -14,7 +14,7 @@ public:
 
     bool IsExit(const InetAddr& peer) const
     {
-        for(auto usr: _online_usr)
+        for(auto usr: _online_usr) // 
         {
             if(usr == peer) return true;
         }
@@ -43,9 +43,10 @@ public:
     // 首次发消息的人 == 登陆的人（在线的人）
     void MessageRoute(int sockfd, const std::string &message, InetAddr &peer) // "peer"远端发的消息
     {
-        if(!IsExit(peer))
+        std::lock_guard<std::mutex> lock(_mtx); // 加锁，确保添加用户和广播是串行执行的
+        if(!IsExit(peer)) 
         {
-            AddUsr(peer);
+            AddUsr(peer); // 添加和下面的广播，访问的是临界资源
         }
 
         std::string sendm = peer.StringAddr() + "# " + message;
@@ -67,5 +68,6 @@ public:
     }
 
 private:
-    std::vector<InetAddr> _online_usr;
+    std::vector<InetAddr> _online_usr; // 这个也是公共资源
+    std::mutex _mtx; // 锁
 };

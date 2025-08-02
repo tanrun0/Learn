@@ -3,11 +3,9 @@
 #include "Mylog.hpp"
 #include <vector>
 #include <queue>
-#include "Task.hpp"
 #include <mutex>
 #include <condition_variable>
 
-// 先不考虑单例模式
 using namespace std;
 using namespace tr;
 
