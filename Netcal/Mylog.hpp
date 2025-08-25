@@ -14,7 +14,7 @@
 #define FILEPATH "./log/"
 #define FILENAME "log.txt"
 
-namespace tr
+namespace Log
 {
 
     // 枚举类型，设置日志等级
