@@ -1,6 +1,6 @@
 // 计算器的实现（具体业务实现）
 // 提供一个 处理：“请求” 的方法，得到处理结果返回给客户端
-
+#pragma once
 #include "Protocal.hpp"
 
 class Cal
@@ -16,7 +16,6 @@ public:
             break;
         case '-':
             resp.SetResult(req.X() - req.Y());
-
             break;
         case '*':
             resp.SetResult(req.X() * req.Y());

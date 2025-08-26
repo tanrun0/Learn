@@ -6,6 +6,7 @@ class InetAddr
 {
 public:
     // 构造函数，网络序列或者主机序列都可以构造
+    InetAddr(){} // 默认构造函数
     // 网络 -> 主机
     InetAddr(struct sockaddr_in &addr)
         : _addr(addr)

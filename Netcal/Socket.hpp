@@ -1,4 +1,5 @@
 // 用模板方法模式，把需要用到的 socket 的操作都封装起来
+#pragma once
 #include "Common.hpp"
 
 namespace SocketModel
@@ -9,18 +10,26 @@ namespace SocketModel
     class Socket
     {
     public:
-        virtual ~Socket() = 0;
+        virtual ~Socket() {}
         virtual void GetSocket() = 0;
         virtual void Bind(uint16_t port) = 0;
         virtual void Listen() = 0;
         virtual void Close() = 0;
         virtual std::shared_ptr<Socket> Accept(InetAddr * client) = 0;
+        virtual int Recv(std::string *out) = 0;
+        virtual int Send(const std::string &message) = 0;
+        virtual int Connect(uint16_t port, const std::string &server_ip) = 0;
 
-        void BuildSocket(uint16_t port)
+        void BuildServerTcpSocket(uint16_t port)
         {
             GetSocket();
             Bind(port);
             Listen();
+        }
+
+        void BuildClientTcpSocket()
+        {
+            GetSocket();
         }
     };
 
@@ -75,7 +84,8 @@ namespace SocketModel
 
         void Close() override
         {
-            close(_sockfd);
+            if(_sockfd >= 0)
+                close(_sockfd);
         }
 
         std::shared_ptr<Socket> Accept(InetAddr * client) override // 需要用来存储 accpet 的输出型参数
@@ -90,6 +100,28 @@ namespace SocketModel
             return std::make_shared<TcpSocket>(fd); // 返回客户端用的套接字，并且直接生成 TcpSocket对象
         }
 
+        int Recv(std::string *out) override
+        {
+            char buffer[1024];
+            int n = recv(_sockfd, buffer, sizeof(buffer), 0);
+            if(n > 0)
+            {
+                buffer[n] = 0;
+                *out += buffer; // 直接把数据"拷贝"到缓冲区中，因为收到的可能是 “一半”，下次把下一半连上
+            }
+            return n;
+        }
+
+        int Send(const std::string &message) override
+        {
+            return send(_sockfd, message.c_str(), message.size(), 0);
+        }
+
+        int Connect(uint16_t port, const std::string &server_ip) override
+        {
+            InetAddr server(port, server_ip);
+            return connect(_sockfd, (struct sockaddr*)&server.NetAddr(), server.NetAddrLen());
+        }
 
     private:
         int _sockfd;
