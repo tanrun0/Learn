@@ -1,8 +1,8 @@
-ALL:client server
-server:server.cpp
+ALL:calclient calserver
+calserver:calserver.cpp
 	g++ -o $@ $^ -std=c++17 -ljsoncpp
-client:client.cpp
+calclient:calclient.cpp
 	g++ -o $@ $^ -std=c++17 -ljsoncpp
 .PHONY:clean
 clean:
-	rm -f server client
+	rm -f calserver calclient

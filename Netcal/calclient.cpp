@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     if (client->Connect(server_port, server_ip) != 0)
     {
         // 失败
-        std::cerr << "connect error" << std::endl;
+        std::cerr << "connect error: " << strerror(errno) << std::endl;
         exit(CONNECT_ERR);
     }
     while (true)

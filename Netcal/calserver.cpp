@@ -13,6 +13,15 @@ int main(int argc, char * argv[])
         exit(USAGE_ERR);
     }
 
+    std::cout << "服务器启动，守护进程" << std::endl;
+    int ret = daemon(0, 0); // 守护进程
+
+    if(ret < 0)
+    {
+        LOG(LogLevel::FATAL) << "daemon";
+        exit(Daemon_ERR);
+    }
+    // ENABLE_FILE_LOG_STRATEGY();
     // 1. 顶层(业务是： cal对象的 Excute)
     std::unique_ptr<Cal> cal = std::make_unique<Cal>();
 
@@ -30,5 +39,6 @@ int main(int argc, char * argv[])
 
     tsvr->Start();
 
+    
     return 0;
 }

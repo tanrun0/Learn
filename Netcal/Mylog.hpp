@@ -11,7 +11,7 @@
 #include <unistd.h>
 #include <filesystem> // C++17的文件库, 需要⾼版本编译器和-std=c++17
 
-#define FILEPATH "./log/"
+#define FILEPATH "/home/tr/code/Linux_learn/Netcal/"
 #define FILENAME "log.txt"
 
 namespace Log
