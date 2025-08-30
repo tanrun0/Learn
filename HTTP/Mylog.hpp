@@ -67,8 +67,8 @@ namespace LogModule
         }
         ~ScreenLogStrategy()
         {
-            std::lock_guard<std::mutex> lock(_mutex); // RAII 的锁，在这里加锁，出了 {} 会自动解锁
-            std::cout << "~ScreenLogStrategy()" << '\n';
+            // std::lock_guard<std::mutex> lock(_mutex); // RAII 的锁，在这里加锁，出了 {} 会自动解锁
+            // std::cout << "~ScreenLogStrategy()" << '\n';
         }
 
     private:
@@ -107,8 +107,8 @@ namespace LogModule
 
         ~FileLogStrategy()
         {
-            std::lock_guard<std::mutex> lock(_mutex);
-            std::cout << "~FileLogStrategy()" << '\n';
+            // std::lock_guard<std::mutex> lock(_mutex);
+            // std::cout << "~FileLogStrategy()" << '\n';
         }
 
     private:

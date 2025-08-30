@@ -1,7 +1,6 @@
 // 用模板方法模式，把需要用到的 socket 的操作都封装起来
 #pragma once
 #include "Common.hpp"
-
 namespace SocketModel
 {
     using namespace LogModule;
@@ -102,7 +101,7 @@ namespace SocketModel
 
         int Recv(std::string *out) override
         {
-            char buffer[1024];
+            char buffer[4096];
             int n = recv(_sockfd, buffer, sizeof(buffer), 0);
             if(n > 0)
             {
