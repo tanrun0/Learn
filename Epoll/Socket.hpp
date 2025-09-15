@@ -14,7 +14,7 @@ namespace SocketModel
         virtual void Bind(uint16_t port) = 0;
         virtual void Listen() = 0;
         virtual void Close() = 0;
-        virtual std::shared_ptr<Socket> Accept(InetAddr * client) = 0;
+        virtual int Accept(InetAddr * client) = 0;
         virtual int Recv(std::string *out) = 0;
         virtual int Send(const std::string &message) = 0;
         virtual int Connect(uint16_t port, const std::string &server_ip) = 0;
@@ -88,16 +88,16 @@ namespace SocketModel
                 close(_sockfd);
         }
 
-        std::shared_ptr<Socket> Accept(InetAddr * client) override // 需要用来存储 accpet 的输出型参数
+        int Accept(InetAddr * client) override // 需要用来存储 accpet 的输出型参数
         {
             socklen_t len = client->NetAddrLen();
             int fd = accept(_sockfd, (struct sockaddr*)(&client->NetAddr()), &len);
             if (fd < 0)
             {
                 LOG(LogLevel::WARNING) << "accept warning ...";
-                return nullptr;
+                return -1;
             }
-            return std::make_shared<TcpSocket>(fd); // 返回客户端用的套接字，并且直接生成 TcpSocket对象
+            return fd; // 返回客户端用的套接字，并且直接生成 TcpSocket对象
         }
 
         int Recv(std::string *out) override
@@ -122,7 +122,7 @@ namespace SocketModel
             InetAddr server(port, server_ip);
             return connect(_sockfd, (struct sockaddr*)&server.NetAddr(), server.NetAddrLen());
         }
-        
+
         int Fd() override
         {
             return _sockfd;

@@ -59,7 +59,7 @@ public:
                 LOG(LogLevel::ERROR) << "epoll error";
                 break;
             default:
-                Dispatcher(n); // ??? 为什么要传入就绪的事件的个数 ?
+                Dispatcher(n);
                 break;
             }
         }
@@ -69,7 +69,7 @@ public:
     void Dispatcher(int rnum)
     {
         LOG(LogLevel::DEBUG) << "event ready ..."; // LT: 水平触发模式--epoll默认
-        for (int i = 0; i < rnum; i++)
+        for (int i = 0; i < rnum; i++)             // 遍历就绪好的每一个事件
         {
             int sockfd = _revs[i].data.fd;
             uint32_t revent = _revs[i].events; // 时间本质是位图
@@ -89,19 +89,70 @@ public:
             }
         }
     }
-    
+
     void Accepter()
     {
-
+        InetAddr client;
+        int sockfd = _listensock->Accept(&client);
+        if (sockfd > 0)
+        {
+            LOG(LogLevel::INFO) << "get a new link, sockfd: "
+                                << sockfd << ", client is: " << client.StringAddr();
+            // 把 sockfd 加入到 _epfd中
+            struct epoll_event ev;
+            ev.events = EPOLLIN;
+            ev.data.fd = sockfd;
+            int n = epoll_ctl(_epfd, EPOLL_CTL_ADD, sockfd, &ev);
+            if (n < 0)
+            {
+                LOG(LogLevel::FATAL) << "epoll_ctl error";
+                exit(EPOLL_CTL_ERR);
+            }
+        }
     }
 
-    void Recver()
+    void Recver(int sockfd)
     {
-
+        char buffer[1024];
+        // 一定读就绪了
+        ssize_t n = recv(sockfd, buffer, sizeof(buffer) - 1, 0);
+        if (n > 0)
+        {
+            buffer[n] = 0;
+            std::cout << "client say@" << buffer << std::endl;
+        }
+        else if (n == 0)
+        {
+            std::cout << "client quit" << std::endl;
+            // 把对应的和 client 通信的 sockfd 从 ep模型中移除(移除的时候必须是合法的sockfd)
+            int m = epoll_ctl(_epfd, EPOLL_CTL_DEL, sockfd, nullptr);
+            if (m > 0)
+            {
+                LOG(LogLevel::INFO) << "epoll_ctl remove sockfd success: " << sockfd;
+            }
+            close(sockfd);
+        }
+        else
+        {
+            LOG(LogLevel::ERROR) << "recv error";
+            // 2. 关闭fd
+            int m = epoll_ctl(_epfd, EPOLL_CTL_DEL, sockfd, nullptr);
+            if (m > 0)
+            {
+                LOG(LogLevel::INFO) << "epoll_ctl remove sockfd success: " << sockfd;
+            }
+            close(sockfd);
+        }
     }
-
+    void Stop()
+    {
+        _isrunning = false;
+    }
     ~Epollserver()
     {
+        _listensock->Close();
+        if (_epfd > 0)
+            close(_epfd);
     }
 
 private:
