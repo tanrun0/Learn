@@ -47,7 +47,6 @@ public:
     {
         return _ip + ":" + std::to_string(_port);
     }
-
     ~InetAddr()
     {
     }

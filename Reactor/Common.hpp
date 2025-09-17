@@ -10,10 +10,13 @@
 #include <functional>
 #include <string>
 #include <cstring>
+#include <memory>
 #include <arpa/inet.h>
 #include "InetAddr.hpp"
 #include "Mylog.hpp"
-
+#include <sys/epoll.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 // 设置通用退出码
 enum ExitCode
@@ -29,3 +32,11 @@ enum ExitCode
     EPOLL_CREATE_ERR,
     EPOLL_CTL_ERR
 };
+
+void SetNonBlock(int sockfd)
+{
+    int fl = fcntl(sockfd, F_GETFL);
+    if (fl < 0)
+        return;
+    fcntl(sockfd, F_SETFL, fl | O_NONBLOCK);
+}

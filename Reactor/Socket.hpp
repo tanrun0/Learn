@@ -14,7 +14,7 @@ namespace SocketModel
         virtual void Bind(uint16_t port) = 0;
         virtual void Listen() = 0;
         virtual void Close() = 0;
-        virtual int Accept(InetAddr * client) = 0;
+        virtual int Accept(InetAddr *client) = 0;
         virtual int Recv(std::string *out) = 0;
         virtual int Send(const std::string &message) = 0;
         virtual int Connect(uint16_t port, const std::string &server_ip) = 0;
@@ -51,7 +51,7 @@ namespace SocketModel
         void GetSocket() override
         {
             _sockfd = ::socket(AF_INET, SOCK_STREAM, 0); // "::" 表示：调用全局命名空间中的 socket
-            if(_sockfd < 0) 
+            if (_sockfd < 0)
             {
                 LOG(LogLevel::FATAL) << "socket error";
                 exit(SOCKET_ERR);
@@ -62,8 +62,8 @@ namespace SocketModel
         void Bind(uint16_t port) override
         {
             InetAddr local(port);
-            int n = ::bind(_sockfd, (struct sockaddr*)&local.NetAddr(), local.NetAddrLen());
-            if(n < 0)
+            int n = ::bind(_sockfd, (struct sockaddr *)&local.NetAddr(), local.NetAddrLen());
+            if (n < 0)
             {
                 LOG(LogLevel::FATAL) << "bind error";
                 exit(BIND_ERR);
@@ -84,18 +84,28 @@ namespace SocketModel
 
         void Close() override
         {
-            if(_sockfd >= 0)
+            if (_sockfd >= 0)
                 close(_sockfd);
         }
 
-        int Accept(InetAddr * client) override // 需要用来存储 accpet 的输出型参数
+#define ACCEPT_DONE -1
+#define ACCEPT_CONTINUE -2
+#define ACCEPT_ERR -3
+        int Accept(InetAddr *client) override // 需要用来存储 accpet 的输出型参数
         {
             socklen_t len = client->NetAddrLen();
-            int fd = accept(_sockfd, (struct sockaddr*)(&client->NetAddr()), &len);
-            if (fd < 0)
+            int fd = accept(_sockfd, (struct sockaddr *)(&client->NetAddr()), &len);
+            if (fd < 0) // 可能是错误，也可能是需要重读
             {
-                LOG(LogLevel::WARNING) << "accept warning ...";
-                return -1;
+                if (errno == EAGAIN || errno == EWOULDBLOCK)
+                    return ACCEPT_DONE;
+                else if (errno == EINTR) // 被中断了
+                    return ACCEPT_CONTINUE;
+                else
+                {
+                    LOG(LogLevel::WARNING) << "accept warning ...";
+                    return ACCEPT_ERR;
+                }
             }
             return fd; // 返回客户端用的套接字，并且直接生成 TcpSocket对象
         }
@@ -104,7 +114,7 @@ namespace SocketModel
         {
             char buffer[4096];
             int n = recv(_sockfd, buffer, sizeof(buffer), 0);
-            if(n > 0)
+            if (n > 0)
             {
                 buffer[n] = 0;
                 *out += buffer; // 直接把数据"拷贝"到缓冲区中，因为收到的可能是 “一半”，下次把下一半连上
@@ -120,14 +130,13 @@ namespace SocketModel
         int Connect(uint16_t port, const std::string &server_ip) override
         {
             InetAddr server(port, server_ip);
-            return connect(_sockfd, (struct sockaddr*)&server.NetAddr(), server.NetAddrLen());
+            return connect(_sockfd, (struct sockaddr *)&server.NetAddr(), server.NetAddrLen());
         }
 
         int Fd() override
         {
             return _sockfd;
         }
-
 
     private:
         int _sockfd;
