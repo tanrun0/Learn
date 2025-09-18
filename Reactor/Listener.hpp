@@ -1,7 +1,7 @@
 #pragma once
 #include "Common.hpp"
-#include "Connection.hpp"
 #include "Channel.hpp"
+#include "Connection.hpp"
 #include "Reactor.hpp"
 #include "Socket.hpp"
 
@@ -47,10 +47,11 @@ public:
                 std::shared_ptr<Connection> conn = std::make_shared<Channel>(sockfd, client);     
                 // 1. 写透到内核中
                 conn->SetEvents(EPOLLIN | EPOLLET);
-                // 2. 写到_connections中 
+                // 2. listener 接收新连接，并且由 listener 给 Channel 注册业务
+                if(_handler != nullptr)
+                    conn->RegisterHandler(_handler);
+                // 3. 写到_connections中 
                 GetOwner()->AddConnection(conn);
-                // 3. listener 接收新连接，并且由 listener 给 Channel 注册业务
-                conn->RegisterHandler(_handler);
             }
         }
     }

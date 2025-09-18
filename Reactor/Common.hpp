@@ -36,7 +36,5 @@ enum ExitCode
 void SetNonBlock(int sockfd)
 {
     int fl = fcntl(sockfd, F_GETFL);
-    if (fl < 0)
-        return;
     fcntl(sockfd, F_SETFL, fl | O_NONBLOCK);
 }

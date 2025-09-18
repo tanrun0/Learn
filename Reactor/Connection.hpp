@@ -33,6 +33,7 @@ public:
     {
         _handler = handler;
     }
+
     virtual void Sender() = 0;
     virtual void Recver() = 0;
     virtual void Excepter() = 0;

@@ -45,6 +45,29 @@ public:
             exit(EPOLL_CTL_ERR);
         }
     }
+    void ModEvents(int sockfd, uint32_t events)
+    {
+        ModEventHelper(sockfd, events, EPOLL_CTL_MOD);
+    }
+    int WaitEvents(struct epoll_event revs[], int maxnum, int timeout)
+    {
+        LOG(LogLevel::DEBUG) << "进入 WaitEvents";
+        int n = epoll_wait(_epfd, revs, maxnum, timeout);
+        if (n < 0)
+        {
+            LOG(LogLevel::WARNING) << "epoll_wait error";
+        }
+        else if (n == 0)
+        {
+            LOG(LogLevel::WARNING) << "epoll_wait timeout";
+        }
+        else
+        {
+            // TODO
+        }
+        LOG(LogLevel::DEBUG) << "WaitEvents 结束";
+        return n;
+    }
     ~Epoller()
     {
         if (_epfd > 0)
