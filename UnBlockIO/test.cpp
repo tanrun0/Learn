@@ -41,6 +41,6 @@ int main()
         }
         printf("input: %s", buffer);
     }
+    int a = 10;
     return 0;
-
 }
