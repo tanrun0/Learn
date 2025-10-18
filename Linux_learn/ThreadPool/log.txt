@@ -1,0 +1,5 @@
+[2025-05-04 21:56:02][DEBUG][2745][Main.cpp][10]hello world
+[2025-05-04 21:56:02][ERROR][2745][Main.cpp][11]hello world
+[2025-05-04 21:56:02][FATAL][2745][Main.cpp][12]hello world
+[2025-05-04 21:56:02][INFO][2745][Main.cpp][13]hello world
+[2025-05-04 21:56:02][INFO][2745][Main.cpp][14]hello world

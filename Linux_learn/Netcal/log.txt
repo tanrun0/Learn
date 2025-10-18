@@ -1,0 +1,2 @@
+[2025-07-27 15:46:05][INFO][33719][Socket.hpp][59] socket sucess
+[2025-07-27 15:46:05][FATAL][33719][Socket.hpp][68] bind error
